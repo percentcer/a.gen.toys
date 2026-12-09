@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Emoji Atlas — a.gen.toys</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <canvas id="map"></canvas>
+
+  <div class="hud">
+    <!-- Top Left: Brand, Search, Quick Teleports -->
+    <div class="top-left">
+      <div class="glass brand-search">
+        <a class="brand" href="../" title="Back to a.gen.toys">
+          <span class="ico">🌍</span>
+          <span>Emoji Atlas</span>
+        </a>
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Search any city, peak, island…" autocomplete="off" spellcheck="false">
+          <div id="searchResults" hidden></div>
+        </div>
+      </div>
+      <div class="bookmarks" id="bookmarks"></div>
+    </div>
+
+    <!-- Top Right: Semantic Lenses -->
+    <div class="glass lens-bar" id="lensBar" role="tablist" aria-label="Map Lens">
+      <button class="lens-btn active" data-lens="blend" title="Balanced tapestry of biome, wildlife, culture, food &amp; cities"><span class="e">🌍</span><span>Blend</span></button>
+      <button class="lens-btn" data-lens="nature" title="Biomes, flora, mountains, forests &amp; coasts"><span class="e">🌿</span><span>Nature</span></button>
+      <button class="lens-btn" data-lens="wildlife" title="Native land &amp; marine wildlife"><span class="e">🦁</span><span>Wildlife</span></button>
+      <button class="lens-btn" data-lens="food" title="Regional cuisines, farms &amp; real OSM restaurants"><span class="e">🍜</span><span>Food</span></button>
+      <button class="lens-btn" data-lens="culture" title="Heritage, landmarks, architecture &amp; people"><span class="e">🏛️</span><span>Culture</span></button>
+      <button class="lens-btn" data-lens="weather" title="Live Open-Meteo global weather"><span class="e">🌦️</span><span>Weather</span></button>
+    </div>
+
+    <!-- Bottom Left: Zoom Controls & Enlarge->Split Threshold Meter -->
+    <div class="bottom-left">
+      <div class="glass zoom-panel">
+        <div class="zoom-row">
+          <div class="zoom-btns">
+            <button class="icon-btn" id="btnZoomIn" title="Zoom in (+)">+</button>
+            <button class="icon-btn" id="btnZoomOut" title="Zoom out (-)">−</button>
+            <button class="icon-btn" id="btnGlobe" title="Collapse to single Earth">🌍</button>
+          </div>
+          <div class="zoom-btns">
+            <button class="icon-btn on" id="btnTint" title="Toggle biome backdrop tint">Tint</button>
+            <button class="icon-btn on" id="btnLabels" title="Toggle OSM place names">Labels</button>
+          </div>
+        </div>
+
+        <div class="split-meter">
+          <div class="split-labels">
+            <span id="zoomReadout">Level <b>5</b> · ~1,250 km</span>
+            <span id="splitStatus">Enlarging</span>
+          </div>
+          <div class="split-track">
+            <div class="split-threshold" title="Break-apart / Collapse threshold"></div>
+            <div class="split-fill" id="splitFill"></div>
+          </div>
+        </div>
+
+        <div class="status-line">
+          <span id="dataStatus"><span class="dot"></span>Live OSM Vector Tiles</span>
+          <span id="coordReadout">20.0°, 12.0°</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Cell Inspector -->
+    <div class="glass inspector empty" id="inspector">
+      <div class="hint-text">Scroll to enlarge &amp; split emojis · Click any tile to inspect real OSM data</div>
+    </div>
+
+    <div class="attribution">
+      Real map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ·
+      <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ·
+      <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
