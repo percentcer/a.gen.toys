@@ -1,0 +1,635 @@
+/* Clutch 3D — Midnight Collective Photorealistic Arcade HUD */
+:root {
+  --amber: #ff7b2e;
+  --amber-hot: #ff551a;
+  --gold: #f5b84c;
+  --ink: #f4efe8;
+  --dim: rgba(240, 232, 222, 0.62);
+  --good: #62e38d;
+  --bad: #ff4a3d;
+  --cool: #55cde0;
+  --glass: rgba(12, 11, 13, 0.50);
+  --glass-border: rgba(255, 195, 130, 0.18);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d0a09;
+  color: var(--ink);
+  font-family: "Barlow Condensed", "DIN Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Fullscreen HUD layer */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background: linear-gradient(to bottom, rgba(6,5,5,0.42) 0%, rgba(6,5,5,0) 18%, rgba(6,5,5,0) 82%, rgba(6,5,5,0.45) 100%);
+}
+
+/* ================= TOP LEFT: Crew Badge + Scenario + Leaderboard Faults ================= */
+.top-left {
+  position: absolute;
+  top: 20px;
+  left: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.crew-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.crew-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 48px;
+  padding-top: 2px;
+  text-decoration: none;
+  color: var(--ink);
+  opacity: 0.92;
+  transition: opacity 0.2s;
+}
+.crew-badge:hover { opacity: 1; }
+.crew-badge svg { width: 42px; height: 22px; fill: #fff; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+.crew-badge span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.05;
+  text-align: center;
+  margin-top: 2px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+
+.title-block { display: flex; flex-direction: column; }
+.title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 0.88;
+}
+.title-kicker {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+}
+.title-main {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff;
+  text-shadow: 0 3px 14px rgba(0,0,0,0.85);
+}
+
+.sub-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.badge-pill {
+  background: rgba(98, 227, 141, 0.22);
+  border: 1px solid rgba(98, 227, 141, 0.55);
+  color: #b7ffce;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 7px;
+  border-radius: 3px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+}
+.badge-pill.hot {
+  background: rgba(255, 74, 61, 0.82);
+  border-color: #ff9a92;
+  color: #fff;
+}
+.scen-goal {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11.5px;
+  color: rgba(245, 236, 224, 0.78);
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+
+/* Scenario Switcher Tabs */
+.scen-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.sc-tab {
+  position: relative;
+  background: rgba(14, 12, 12, 0.55);
+  border: 1px solid rgba(255, 210, 165, 0.16);
+  color: rgba(240, 232, 220, 0.68);
+  padding: 3px 8px 3px 6px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border-radius: 3px;
+  backdrop-filter: blur(6px);
+  transition: all 0.15s;
+}
+.sc-tab .num {
+  color: rgba(255, 148, 72, 0.65);
+  margin-right: 4px;
+  font-size: 11px;
+}
+.sc-tab:hover { color: #fff; border-color: rgba(255, 160, 80, 0.5); }
+.sc-tab.on {
+  background: #f6f2eb;
+  color: #141212;
+  border-color: #fff;
+  font-weight: 800;
+}
+.sc-tab.on .num { color: #d94a18; }
+.sc-tab i {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: none;
+}
+.sc-tab i.clean { display: block; background: var(--good); }
+.sc-tab i.done { display: block; background: var(--amber); }
+
+/* Minimalist Screenshot-Style Horizontal Faults Board */
+.lb-board {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 196px;
+  margin-top: 2px;
+}
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 7px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(245, 238, 230, 0.85);
+  text-shadow: 0 1px 5px rgba(0,0,0,0.9);
+  border-radius: 2px;
+}
+.lb-row.hot {
+  background: rgba(255, 248, 240, 0.94);
+  color: #151212;
+  text-shadow: none;
+  font-weight: 800;
+}
+.lb-dash {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.lb-row.hot .lb-dash { background: rgba(20, 15, 15, 0.35); }
+.lb-val { min-width: 16px; text-align: right; }
+
+/* ================= TOP CENTER: + OVERDRIVE / Clutch Status ================= */
+.top-center {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.od-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 236, 212, 0.92);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.95);
+}
+.od-label.warm { color: var(--gold); }
+.od-label.good { color: var(--good); }
+.od-label.bad { color: var(--bad); }
+.od-label.cool { color: var(--cool); }
+
+.od-ring-wrap {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.od-ring-wrap svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+.od-ring-bg { fill: none; stroke: rgba(255,255,255,0.14); stroke-width: 3; stroke-dasharray: 4 5; }
+.od-ring-fill {
+  fill: none; stroke: var(--amber); stroke-width: 3.2; stroke-dasharray: 157; stroke-dashoffset: 157;
+  transition: stroke-dashoffset 0.06s linear;
+  filter: drop-shadow(0 0 6px rgba(255,120,40,0.8));
+}
+.od-score {
+  position: absolute;
+  bottom: -6px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.95);
+}
+
+/* Dramatic Arcade Callout Flash */
+.callout {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.85);
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.callout.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.callout.bad { color: var(--bad); }
+.callout.warn { color: var(--gold); }
+.callout.good { color: var(--good); }
+
+/* ================= TOP RIGHT: PROGRESS 65% + Timer + Controls ================= */
+.top-right {
+  position: absolute;
+  top: 20px;
+  right: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: auto;
+}
+.prog-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 0.85;
+}
+.prog-kicker {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+}
+.prog-num {
+  font-size: 52px;
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 16px rgba(0,0,0,0.9);
+}
+.prog-pct {
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.8);
+  margin-left: -6px;
+}
+.timer-val {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: rgba(255, 252, 245, 0.92);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+  margin-top: 2px;
+}
+.ctrl-row {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+}
+.hud-btn {
+  background: rgba(14, 12, 12, 0.56);
+  border: 1px solid rgba(255, 200, 145, 0.22);
+  color: rgba(245, 236, 224, 0.78);
+  padding: 4px 9px;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.15s;
+}
+.hud-btn:hover { color: #fff; border-color: var(--amber); }
+.hud-btn.on {
+  background: rgba(255, 123, 46, 0.24);
+  border-color: var(--amber);
+  color: #ffd8b8;
+}
+
+/* ================= MID RIGHT: Live Sober Spectator Chat ================= */
+.chat-feed {
+  position: absolute;
+  right: 28px;
+  bottom: 205px;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: none;
+}
+.chat-line {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: rgba(245, 240, 232, 0.85);
+  text-shadow: 0 1px 6px rgba(0,0,0,0.95);
+  text-align: left;
+}
+.chat-line .u { font-weight: 700; color: rgba(255, 238, 215, 0.95); }
+.chat-line.hot .m { color: #ff8e82; font-weight: 600; }
+
+/* ================= X-RAY DRIVETRAIN CUTAWAY DRAWER (Toggle [C]) ================= */
+.xray-panel {
+  position: absolute;
+  left: 26px;
+  bottom: 196px;
+  width: 310px;
+  height: 185px;
+  background: rgba(12, 13, 16, 0.72);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  pointer-events: auto;
+  display: none;
+  flex-direction: column;
+}
+.xray-panel.open { display: flex; }
+.xray-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.xray-panel canvas { flex: 1; width: 100%; height: 100%; display: block; }
+
+/* ================= BOTTOM LEFT: Night Minimap ================= */
+.bottom-left {
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+#cv-map {
+  width: 148px;
+  height: 148px;
+  display: block;
+}
+.map-loc {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+}
+
+/* ================= BOTTOM CENTER: Sleek Interactive Pedals + H-Shifter ================= */
+.bottom-center {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  pointer-events: auto;
+}
+.ctrl-dock {
+  background: rgba(10, 9, 11, 0.56);
+  border: 1px solid rgba(255, 190, 125, 0.2);
+  border-radius: 9px;
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  position: relative;
+}
+.dock-ped { width: 196px; height: 112px; }
+.dock-gear { width: 142px; height: 112px; }
+.ctrl-dock canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+.dock-hint {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(255, 220, 180, 0.45);
+  pointer-events: none;
+}
+
+/* ================= BOTTOM RIGHT: Amber MPH + Minimalist Tachometer ================= */
+.bottom-right {
+  position: absolute;
+  right: 26px;
+  bottom: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.speed-block {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.speed-unit {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(255, 118, 52, 0.78);
+  padding-bottom: 8px;
+}
+.speed-num {
+  font-size: 86px;
+  font-weight: 600;
+  line-height: 0.8;
+  color: var(--amber-hot);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px rgba(255, 78, 22, 0.45), 0 3px 12px rgba(0,0,0,0.9);
+  min-width: 92px;
+  text-align: right;
+}
+#cv-tach {
+  width: 158px;
+  height: 158px;
+  display: block;
+}
+
+/* ================= STAGE TRANSITION FADE ================= */
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease-in-out;
+}
+#fade.in {
+  opacity: 1;
+}
+
+/* ================= LOADING OVERLAY ================= */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(circle at 50% 45%, #1c1410, #0a0808);
+  transition: opacity 0.35s ease;
+}
+#loader.hide { opacity: 0; pointer-events: none; }
+.ld-title {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #fff;
+}
+.ld-title span { color: var(--amber); }
+.ld-track {
+  width: 240px;
+  height: 3px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ld-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+  transition: width 0.12s linear;
+}
+.ld-txt {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+
+/* ================= STAGE COMPLETE OVERLAY ================= */
+#over {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(10, 8, 8, 0.62);
+  backdrop-filter: blur(6px);
+}
+#over.show { display: flex; }
+.ov-big {
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-shadow: 0 4px 24px rgba(0,0,0,0.9);
+}
+.ov-big.clean { color: var(--good); }
+.ov-sub {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  color: rgba(245, 236, 224, 0.85);
+  letter-spacing: 0.06em;
+}
+.ov-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.ov-chip {
+  background: rgba(255, 74, 61, 0.25);
+  border: 1px solid rgba(255, 110, 96, 0.6);
+  color: #ffd5d0;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.ov-chip.clean {
+  background: rgba(98, 227, 141, 0.2);
+  border-color: rgba(98, 227, 141, 0.6);
+  color: #c2ffd6;
+}
+.ov-btn {
+  background: rgba(20, 17, 16, 0.85);
+  border: 1px solid rgba(255, 180, 110, 0.45);
+  color: #fff;
+  padding: 9px 26px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ov-btn:hover { background: var(--amber); color: #120e0c; border-color: var(--amber); }
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .bottom-left, .chat-feed { display: none; }
+  .dock-ped { width: 175px; height: 112px; }
+  .dock-gear { width: 132px; height: 112px; }
+  .speed-num { font-size: 62px; min-width: 68px; }
+  #cv-tach { width: 124px; height: 124px; }
+}

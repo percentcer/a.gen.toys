@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Clutch 3D — Midnight Manual</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏎️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud">
+  <!-- TOP LEFT: Crew Emblem, Scenario Title, Scenario Tabs, Faults Leaderboard -->
+  <div class="top-left">
+    <div class="crew-header">
+      <a class="crew-badge" href="../" title="Back to a.gen.toys">
+        <svg viewBox="0 0 60 32">
+          <path d="M4 28 L12 6 L22 6 L19 16 L32 6 L44 6 L34 28 L25 28 L31 15 L18 28 Z"/>
+          <path d="M48 6 L51 12 L57 15 L51 18 L48 24 L45 18 L39 15 L45 12 Z"/>
+        </svg>
+        <span>CLUTCH<br>COLLECTIVE</span>
+      </a>
+      <div class="title-block">
+        <div class="title-row">
+          <span class="title-kicker">SOBER RUN</span>
+          <span class="title-main" id="scenTitle">LAUNCH</span>
+        </div>
+        <div class="sub-row">
+          <span class="badge-pill" id="totalFaultBadge">CLEAN RUN</span>
+          <span class="scen-goal" id="scenGoal">Pull away cleanly &amp; stop at the line</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scen-tabs" id="scenTabs"></div>
+    <div class="lb-board" id="faultRows"></div>
+  </div>
+
+  <!-- TOP CENTER: + OVERDRIVE / Clutch Engagement Arc + Callout -->
+  <div class="top-center">
+    <div class="od-label" id="odLabel">+ COMPOSURE</div>
+    <div class="od-ring-wrap">
+      <svg viewBox="0 0 60 60">
+        <circle class="od-ring-bg" cx="30" cy="30" r="25"></circle>
+        <circle class="od-ring-fill" id="odRingFill" cx="30" cy="30" r="25"></circle>
+      </svg>
+      <div class="od-score" id="odScore">0</div>
+    </div>
+  </div>
+  <div class="callout" id="callout"></div>
+
+  <!-- TOP RIGHT: PROGRESS 65% + Timer + Quick Action Controls -->
+  <div class="top-right">
+    <div class="prog-row">
+      <span class="prog-kicker">PROGRESS</span>
+      <span class="prog-num" id="progVal">0</span>
+      <span class="prog-pct">%</span>
+    </div>
+    <div class="timer-val" id="timerVal">0:00.000</div>
+    <div class="ctrl-row">
+      <button class="hud-btn on" id="btnSync" title="Toggle Synchromesh / Crash Box (S)">SYNCHRO</button>
+      <button class="hud-btn" id="btnXray" title="Toggle Drivetrain Cutaway X-Ray (C)">X-RAY [C]</button>
+      <button class="hud-btn" id="btnCam" title="Cycle Camera (V)">CAM: CHASE</button>
+      <button class="hud-btn" id="btnRestart" title="Restart Scenario (R)">↻ [R]</button>
+      <button class="hud-btn on" id="btnMute" title="Toggle Audio (M)">♪ ON</button>
+    </div>
+  </div>
+
+  <!-- TOGGLEABLE MECHANICAL CUTAWAY X-RAY -->
+  <div class="xray-panel" id="xrayPanel">
+    <div class="xray-head">
+      <span>88E5 TRANSAXLE · K24Z2 CUTAWAY</span>
+      <span>[C] TO HIDE</span>
+    </div>
+    <canvas id="cv-mech"></canvas>
+  </div>
+
+  <!-- MID RIGHT: Live Sober Spectator Chat -->
+  <div class="chat-feed" id="chatFeed"></div>
+
+  <!-- BOTTOM LEFT: Night Minimap + Riviera Location -->
+  <div class="bottom-left">
+    <canvas id="cv-map"></canvas>
+    <div class="map-loc" id="mapLoc">CASINO BOULEVARD</div>
+  </div>
+
+  <!-- BOTTOM CENTER: Interactive Pedals (with Bite Wedge) + H-Pattern Shifter -->
+  <div class="bottom-center">
+    <div class="ctrl-dock dock-ped" title="Q Clutch · W Brake · E Gas (or drag)">
+      <span class="dock-hint">Q · W · E</span>
+      <canvas id="cv-ped"></canvas>
+    </div>
+    <div class="ctrl-dock dock-gear" title="Arrow keys (hold ↑/↓ through neutral) or drag/click gear">
+      <span class="dock-hint">↑ ↓ ← →</span>
+      <canvas id="cv-gear"></canvas>
+    </div>
+  </div>
+
+  <!-- BOTTOM RIGHT: Amber MPH + Minimalist Circular Dual-Needle Tachometer -->
+  <div class="bottom-right">
+    <div class="speed-block">
+      <span class="speed-unit">MPH</span>
+      <span class="speed-num" id="speedVal">0</span>
+    </div>
+    <canvas id="cv-tach"></canvas>
+  </div>
+</div>
+
+<!-- STAGE TRANSITION FADE -->
+<div id="fade"></div>
+
+<!-- LOADING OVERLAY -->
+<div id="loader">
+  <div class="ld-title">CLUTCH <span>3D</span></div>
+  <div class="ld-track"><div class="ld-bar" id="loadBar"></div></div>
+  <div class="ld-txt" id="loadTxt">STREAMING 3D ASSETS...</div>
+</div>
+
+<!-- STAGE COMPLETE OVERLAY -->
+<div id="over">
+  <div class="ov-big" id="ov-word">CLEAN RUN</div>
+  <div class="ov-sub" id="ov-sub"></div>
+  <div class="ov-row" id="ov-chips"></div>
+  <div class="ov-row">
+    <button class="ov-btn" id="ov-retry">RETRY [R]</button>
+    <button class="ov-btn" id="ov-next">NEXT STAGE</button>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
