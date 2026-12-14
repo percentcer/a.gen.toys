@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1850s Maritime Dock Props — Painterly 3D Asset Showcase</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2288%22>⚓</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <!-- Top Header Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../" title="Back to a.gen.toys">← a.gen.toys</a>
+      <div class="title-wrap">
+        <h1>1850s DOCKYARD PROPS</h1>
+        <p class="subtitle">Stylized Chunky Hand-Painted PBR Assets · Concept &amp; Textures via Nano Banana</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="Lighting preset">
+        <button class="seg-btn active" data-light="sunset">Golden Hour</button>
+        <button class="seg-btn" data-light="overcast">Harbor Mist</button>
+        <button class="seg-btn" data-light="night">Lantern Night</button>
+      </div>
+
+      <button class="tool-btn" id="btnSpin" title="Toggle turntable rotation">↻ Spin: Off</button>
+      <button class="tool-btn" id="btnWire" title="Toggle wireframe overlay">◇ Wireframe</button>
+      <button class="tool-btn accent" id="btnConcept" title="View concept art & PBR texture sheets">🎨 Concept &amp; Textures</button>
+    </div>
+  </header>
+
+  <!-- Left Prop Selector Dock -->
+  <aside class="sidebar">
+    <div class="panel-heading">SCENE &amp; PROPS</div>
+    <button class="prop-card active" data-prop="diorama">
+      <span class="prop-icon">⚓</span>
+      <span class="prop-meta">
+        <strong>Full Harbor Diorama</strong>
+        <small>All 10 assets · Ships · Sky</small>
+      </span>
+    </button>
+
+    <div class="divider"></div>
+
+    <div id="propList" class="prop-list"></div>
+  </aside>
+
+  <!-- Bottom Right Inspector Card -->
+  <section class="inspector" id="inspector">
+    <div class="insp-head">
+      <div>
+        <span class="insp-tag" id="inspTag">DIORAMA</span>
+        <h2 id="inspTitle">1850s Wharfside Lineup</h2>
+      </div>
+      <a class="dl-btn hidden" id="btnDownload" download>⬇ Download .GLB</a>
+    </div>
+    <p class="insp-desc" id="inspDesc">
+      Click any prop in the sidebar or directly in the 3D scene to inspect its chunky beveled geometry, hand-painted PBR maps, and downloadable GLB asset.
+    </p>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat"><span class="k">ASSETS</span><span class="v" id="statAssets">10 GLBs</span></div>
+      <div class="stat"><span class="k">TRIANGLES</span><span class="v" id="statTris">—</span></div>
+      <div class="stat"><span class="k">VERTICES</span><span class="v" id="statVerts">—</span></div>
+      <div class="stat"><span class="k">MATERIALS</span><span class="v" id="statMats">—</span></div>
+    </div>
+    <div class="controls-hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Keys 0–9 to switch</div>
+  </section>
+
+  <!-- Concept Art & Texture Sheet Drawer Modal -->
+  <div class="modal-backdrop hidden" id="conceptModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <span class="insp-tag">NANO BANANA PIPELINE</span>
+          <h2>Concept Art Sheet &amp; Painterly PBR Texture Library</h2>
+        </div>
+        <button class="close-btn" id="btnCloseConcept" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="concept-hero">
+          <div class="sheet-label">1. Initial Concept Art Sheet (Style Bible)</div>
+          <img src="./assets/concepts/dock_props_concept.jpg" alt="1850s Dockyard Props Concept Sheet" />
+        </div>
+
+        <div class="sheet-label" style="margin-top: 18px;">2. Generated Painterly Asset Textures (Albedo + Derived Normal &amp; Metallic-Roughness)</div>
+        <div class="tex-grid" id="texGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loader" id="loader">
+    <div class="loader-box">
+      <div class="loader-anchor">⚓</div>
+      <div class="loader-title">LOADING 1850s DOCK PROPS</div>
+      <div class="loader-track"><div class="loader-fill" id="loadFill"></div></div>
+      <div class="loader-msg" id="loadMsg">Streaming painterly GLB meshes…</div>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
